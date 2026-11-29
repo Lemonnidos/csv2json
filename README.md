@@ -10,6 +10,26 @@
     cmake -S . -B build
     cmake --build build
 
+## Сборка пакета
+
+    ./build_deb.sh
+
+Скрипт собирает релизную версию и создаёт пакет `dist/csv2json_0.1.0_amd64.deb`.
+Зависимости пакета (`libcjson1`, `libcsv3`) определяются автоматически.
+
+## Установка
+
+    sudo apt install ./dist/csv2json_0.1.0_amd64.deb
+    csv2json --version
+
+Удаление с сохранением файла настроек:
+
+    sudo apt remove csv2json
+
+Полное удаление вместе с файлом настроек `/etc/csv2json/csv2json.conf`:
+
+    sudo apt purge csv2json
+
 ## Использование
 
     csv2json convert [-d РАЗДЕЛИТЕЛЬ] [-o ФАЙЛ] ФАЙЛ.csv
@@ -37,4 +57,4 @@
 
 ## Что сделано
 
-- ПР 1: репозиторий, программа, сборка CMake.
+- ПР 1: репозиторий, программа, сборка CMake, файл настроек, deb-пакет, проверка установки и удаления.
