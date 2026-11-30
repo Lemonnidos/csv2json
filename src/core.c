@@ -38,6 +38,9 @@ static void free_list(char **list, size_t n)
     free(list);
 }
 
+/* Сигнатуру задает libcsv, поэтому const здесь добавить нельзя */
+/* cppcheck-suppress constParameterCallback */
+
 static void on_field(void *s, size_t len, void *data)
 {
     state *st = data;
