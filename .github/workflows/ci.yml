@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Установка пакетов
+        run: sudo apt-get update && xargs -a build-deps.txt sudo apt-get install -y cppcheck
+      - name: Выпускная сборка с -Werror
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-Werror -DBUILD_TESTING=OFF
+          cmake --build build
+      - name: Статический анализ cppcheck
+        run: cppcheck --enable=warning,style,performance --inline-suppr --error-exitcode=1 -q src
+
+  test:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Установка пакетов
+        run: sudo apt-get update && xargs -a build-deps.txt sudo apt-get install -y gcovr
+      - name: Отладочная сборка с санитайзерами и покрытием
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_FLAGS="--coverage -fsanitize=address,undefined -fno-sanitize-recover=all" \
+            -DCMAKE_EXE_LINKER_FLAGS="--coverage -fsanitize=address,undefined"
+          cmake --build build
+      - name: Тесты
+        run: ctest --test-dir build --output-on-failure --output-junit junit.xml
+      - name: Порог покрытия
+        run: gcovr --root . --filter src/core --fail-under-line 70 build
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-report
+          path: build/junit.xml
+
+  package:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Установка пакетов
+        run: sudo apt-get update && xargs -a build-deps.txt sudo apt-get install -y dpkg-dev lintian
+      - name: Сборка пакета
+        run: ./build_deb.sh
+      - name: Проверка lintian
+        run: lintian --fail-on error dist/*.deb
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deb
+          path: dist/*.deb
