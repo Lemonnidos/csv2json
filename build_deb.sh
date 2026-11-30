@@ -14,7 +14,7 @@ CPPFLAGS="$(dpkg-buildflags --get CPPFLAGS)"
 export CFLAGS LDFLAGS CPPFLAGS
 
 cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX=/usr
+      -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF
 cmake --build build/release
 rm -rf "$ROOT"
 DESTDIR="$PWD/$ROOT" cmake --install build/release --strip
