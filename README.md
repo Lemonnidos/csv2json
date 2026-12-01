@@ -8,18 +8,37 @@
 
     sudo apt install $(cat build-deps.txt)
     cmake -S . -B build
-    cmake --build build
+    cmake --build build- ПР 2: тесты в CTest, санитайзеры и покрытие, cppcheck, конвейер GitHub Actions, защита ветки main, выпуск релиза по тегу.
+
+## Тесты
+
+    sudo apt install gcovr cppcheck
+    cmake -S . -B build/test -DCMAKE_BUILD_TYPE=Debug \
+        -DCMAKE_C_FLAGS="--coverage -fsanitize=address,undefined -fno-sanitize-recover=all" \
+        -DCMAKE_EXE_LINKER_FLAGS="--coverage -fsanitize=address,undefined"
+    cmake --build build/test
+    ctest --test-dir build/test --output-on-failure
+    gcovr --root . --filter src/core --fail-under-line 70 build/test
+    cppcheck --enable=warning,style,performance --inline-suppr --error-exitcode=1 -q src
+
+## Выпуск версии
+
+1. Записать новую версию в VERSION и добавить запись в packaging/changelog.
+2. Влить изменения в main через pull request.
+3. Поставить тег и отправить его: `git tag -a vX.Y.Z -m "..."`, затем `git push origin vX.Y.Z`.
+
+Конвейер соберет пакет и создаст релиз. Если VERSION не совпадает с тегом, сборка остановится.
 
 ## Сборка пакета
 
     ./build_deb.sh
 
-Скрипт собирает релизную версию и создаёт пакет `dist/csv2json_0.1.0_amd64.deb`.
+Скрипт собирает релизную версию и создаёт пакет `dist/csv2json_0.2.0_amd64.deb`.
 Зависимости пакета (`libcjson1`, `libcsv3`) определяются автоматически.
 
 ## Установка
 
-    sudo apt install ./dist/csv2json_0.1.0_amd64.deb
+    sudo apt install ./dist/csv2json_0.2.0_amd64.deb
     csv2json --version
 
 Удаление с сохранением файла настроек:
@@ -58,3 +77,24 @@
 ## Что сделано
 
 - ПР 1: репозиторий, программа, сборка CMake, файл настроек, deb-пакет, проверка установки и удаления.
+
+- ПР 2: тесты в CTest, санитайзеры и покрытие, cppcheck, конвейер GitHub Actions, защита ветки main, выпуск релиза по тегу.
+
+## Тесты
+
+    sudo apt install gcovr cppcheck
+    cmake -S . -B build/test -DCMAKE_BUILD_TYPE=Debug \
+        -DCMAKE_C_FLAGS="--coverage -fsanitize=address,undefined -fno-sanitize-recover=all" \
+        -DCMAKE_EXE_LINKER_FLAGS="--coverage -fsanitize=address,undefined"
+    cmake --build build/test
+    ctest --test-dir build/test --output-on-failure
+    gcovr --root . --filter src/core --fail-under-line 70 build/test
+    cppcheck --enable=warning,style,performance --inline-suppr --error-exitcode=1 -q src
+
+## Выпуск версии
+
+1. Записать новую версию в VERSION и добавить запись в packaging/changelog.
+2. Влить изменения в main через pull request.
+3. Поставить тег и отправить его: `git tag -a vX.Y.Z -m "..."`, затем `git push origin vX.Y.Z`.
+
+Конвейер соберет пакет и создаст релиз. Если VERSION не совпадает с тегом, сборка остановится.
