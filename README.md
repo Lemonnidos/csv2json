@@ -8,26 +8,7 @@
 
     sudo apt install $(cat build-deps.txt)
     cmake -S . -B build
-    cmake --build build- ПР 2: тесты в CTest, санитайзеры и покрытие, cppcheck, конвейер GitHub Actions, защита ветки main, выпуск релиза по тегу.
-
-## Тесты
-
-    sudo apt install gcovr cppcheck
-    cmake -S . -B build/test -DCMAKE_BUILD_TYPE=Debug \
-        -DCMAKE_C_FLAGS="--coverage -fsanitize=address,undefined -fno-sanitize-recover=all" \
-        -DCMAKE_EXE_LINKER_FLAGS="--coverage -fsanitize=address,undefined"
-    cmake --build build/test
-    ctest --test-dir build/test --output-on-failure
-    gcovr --root . --filter src/core --fail-under-line 70 build/test
-    cppcheck --enable=warning,style,performance --inline-suppr --error-exitcode=1 -q src
-
-## Выпуск версии
-
-1. Записать новую версию в VERSION и добавить запись в packaging/changelog.
-2. Влить изменения в main через pull request.
-3. Поставить тег и отправить его: `git tag -a vX.Y.Z -m "..."`, затем `git push origin vX.Y.Z`.
-
-Конвейер соберет пакет и создаст релиз. Если VERSION не совпадает с тегом, сборка остановится.
+    cmake --build build
 
 ## Сборка пакета
 
@@ -77,7 +58,6 @@
 ## Что сделано
 
 - ПР 1: репозиторий, программа, сборка CMake, файл настроек, deb-пакет, проверка установки и удаления.
-
 - ПР 2: тесты в CTest, санитайзеры и покрытие, cppcheck, конвейер GitHub Actions, защита ветки main, выпуск релиза по тегу.
 
 ## Тесты
