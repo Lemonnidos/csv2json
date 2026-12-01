@@ -4,6 +4,17 @@ umask 022
 
 NAME=csv2json
 VERSION=$(cat VERSION)
+
+# Версия в файле VERSION должна совпадать с тегом
+if [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+    TAGS=$GITHUB_REF_NAME
+else
+    TAGS=$(git tag --points-at HEAD)
+fi
+if [ -n "$TAGS" ] && ! printf '%s\n' "$TAGS" | grep -qxF "v$VERSION"; then
+    echo "Ошибка: версия $VERSION из файла VERSION не совпадает с тегом: $TAGS" >&2
+    exit 1
+fi
 ARCH=$(dpkg --print-architecture)
 ROOT=build/pkg/${NAME}_${VERSION}_${ARCH}
 
