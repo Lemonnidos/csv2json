@@ -3,3 +3,4 @@ cmake
 pkgconf
 libcjson-dev
 libcsv-dev
+libmicrohttpd-dev
