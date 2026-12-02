@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "core.h"
+#include "server.h"
 
 #ifndef CONFIG_PATH
 #define CONFIG_PATH "/etc/csv2json/csv2json.conf"
@@ -13,6 +14,7 @@ static void print_usage(FILE *out)
 {
     fputs("Использование:\n"
           "  csv2json convert [-d РАЗДЕЛИТЕЛЬ] [-o ФАЙЛ] ФАЙЛ.csv\n"
+          "  csv2json serve\n"
           "  csv2json --help\n"
           "  csv2json --version\n"
           "\n"
@@ -22,7 +24,13 @@ static void print_usage(FILE *out)
           "  -d, --delimiter СИМВОЛ  разделитель полей: один символ или \\t\n"
           "                          для табуляции (по умолчанию «,»)\n"
           "  -o, --output ФАЙЛ       записать JSON в файл, а не в stdout\n"
-          "  -h, --help              показать эту справку\n",
+          "  -h, --help              показать эту справку\n"
+          "\n"
+          "Команда serve запускает HTTP-сервер. Настройки берутся из переменных:\n"
+          "  APP_PORT       порт (по умолчанию 8080)\n"
+          "  APP_API_TOKEN  токен для запросов к /api/convert\n"
+          "Адреса: GET /health, GET /ready, GET /version,\n"
+          "        POST /api/convert[?delimiter=СИМВОЛ] (заголовок X-Api-Token)\n",
           out);
 }
 
@@ -171,6 +179,33 @@ static int cmd_convert(int argc, char *argv[])
     return rc;
 }
 
+static int cmd_serve(void)
+{
+    char delimiter = ',';
+    if (load_config(&delimiter) != 0) {
+        return 1;
+    }
+
+    unsigned short port = 8080;
+    const char *port_text = getenv("APP_PORT");
+    if (port_text != NULL && *port_text != '\0') {
+        char *end = NULL;
+        long value = strtol(port_text, &end, 10);
+        if (*end != '\0' || value < 1 || value > 65535) {
+            fprintf(stderr, "csv2json: APP_PORT должен быть числом от 1 до 65535\n");
+            return 1;
+        }
+        port = (unsigned short)value;
+    }
+
+    const char *token = getenv("APP_API_TOKEN");
+    if (token == NULL || *token == '\0') {
+        fprintf(stderr, "csv2json: APP_API_TOKEN не задан, /api/convert будет отвечать 401\n");
+        token = NULL;
+    }
+    return server_run(APP_VERSION, port, token, delimiter);
+}
+
 int main(int argc, char *argv[])
 {
     if (argc < 2) {
@@ -187,6 +222,13 @@ int main(int argc, char *argv[])
     }
     if (strcmp(argv[1], "convert") == 0) {
         return cmd_convert(argc - 1, argv + 1);
+    }
+    if (strcmp(argv[1], "serve") == 0) {
+        if (argc != 2) {
+            print_usage(stderr);
+            return 2;
+        }
+        return cmd_serve();
     }
     fprintf(stderr, "csv2json: неизвестная команда «%s»\n", argv[1]);
     print_usage(stderr);

@@ -8,15 +8,16 @@ add_compile_options(-Wall -Wextra -Wpedantic)
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(CJSON REQUIRED IMPORTED_TARGET libcjson)
+pkg_check_modules(MHD REQUIRED IMPORTED_TARGET libmicrohttpd)
 find_library(CSV_LIBRARY NAMES csv REQUIRED)
 
 add_library(csvcore STATIC src/core.c)
 target_include_directories(csvcore PUBLIC src)
 target_link_libraries(csvcore PUBLIC PkgConfig::CJSON ${CSV_LIBRARY})
 
-add_executable(csv2json src/main.c)
+add_executable(csv2json src/main.c src/server.c)
 target_compile_definitions(csv2json PRIVATE APP_VERSION="${PROJECT_VERSION}")
-target_link_libraries(csv2json PRIVATE csvcore)
+target_link_libraries(csv2json PRIVATE csvcore PkgConfig::MHD)
 
 install(TARGETS csv2json RUNTIME DESTINATION bin)
 install(FILES packaging/csv2json.conf DESTINATION /etc/csv2json)
@@ -40,6 +41,9 @@ if(BUILD_TESTING)
     set_tests_properties(cli_bad_args PROPERTIES WILL_FAIL TRUE)
     add_test(NAME cli_no_file COMMAND csv2json convert no-such-file.csv)
     set_tests_properties(cli_no_file PROPERTIES WILL_FAIL TRUE)
+    add_test(NAME cli_serve_bad_port COMMAND csv2json serve)
+    set_tests_properties(cli_serve_bad_port PROPERTIES WILL_FAIL TRUE
+        ENVIRONMENT "APP_PORT=abc;CSV2JSON_CONF=${PROJECT_SOURCE_DIR}/packaging/csv2json.conf")
 
     # Тесты не зависят от /etc, а отчет санитайзера всегда проваливает тест
     set_tests_properties(cli_version cli_convert cli_bad_args cli_no_file PROPERTIES
