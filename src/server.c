@@ -73,7 +73,7 @@ static enum MHD_Result reply_version(struct MHD_Connection *conn,
     }
     cJSON_AddStringToObject(obj, "version", ctx->version);
     cJSON_AddStringToObject(obj, "host", host);
-    char *text = cJSON_PrintUnformatted(obj);
+    const char *text = cJSON_PrintUnformatted(obj);
     cJSON_Delete(obj);
     if (text == NULL) {
         return reply_text(conn, MHD_HTTP_INTERNAL_SERVER_ERROR, "не хватило памяти\n");
