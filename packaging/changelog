@@ -1,3 +1,10 @@
+csv2json (0.3.0) unstable; urgency=low
+
+  * Добавлены HTTP-сервер (команда serve), Dockerfile и публикация образа
+    в Docker Hub по тегу версии.
+
+ -- Lemonnidos <valentine.pipetkin@gmail.com>  Thu, 03 Dec 2026 05:30:00 +0300
+
 csv2json (0.2.0) unstable; urgency=low
 
   * Добавлены модульные тесты и тесты программы, конвейер GitHub Actions
