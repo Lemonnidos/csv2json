@@ -156,7 +156,7 @@ core_status core_convert(const char *data, size_t len, char delimiter, char **ou
         }
     }
 
-    free_list(st.header, st.header_n);
+    
     free_list(st.cells, st.cells_n);
     cJSON_Delete(st.rows);
     return st.status;
@@ -253,3 +253,4 @@ core_status core_parse_config(const char *text, size_t len, char *delimiter)
     }
     return CORE_OK;
 }
+
