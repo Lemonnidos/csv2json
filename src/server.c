@@ -71,6 +71,7 @@ static enum MHD_Result reply_version(struct MHD_Connection *conn,
     if (obj == NULL) {
         return reply_text(conn, MHD_HTTP_INTERNAL_SERVER_ERROR, "не хватило памяти\n");
     }
+    cJSON_AddStringToObject(obj, "app", "csv2json");
     cJSON_AddStringToObject(obj, "version", ctx->version);
     cJSON_AddStringToObject(obj, "host", host);
     const char *text = cJSON_PrintUnformatted(obj);

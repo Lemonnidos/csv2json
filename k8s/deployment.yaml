@@ -4,7 +4,7 @@ metadata:
   name: csv2json
   namespace: csv2json
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app: csv2json
@@ -22,7 +22,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: app
-          image: lemonnid/csv2json:1.0.0
+          image: lemonnid/csv2json:1.0.1
           ports:
             - containerPort: 8080
           envFrom:
