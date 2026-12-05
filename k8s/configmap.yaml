@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: csv2json-config
+  namespace: csv2json
+data:
+  APP_PORT: "8080"

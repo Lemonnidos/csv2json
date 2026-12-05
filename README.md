@@ -14,12 +14,12 @@
 
     ./build_deb.sh
 
-Скрипт собирает релизную версию и создаёт пакет `dist/csv2json_0.3.0_amd64.deb`.
+Скрипт собирает релизную версию и создаёт пакет `dist/csv2json_1.0.0_amd64.deb`.
 Зависимости пакета (`libcjson1`, `libcsv3`, `libmicrohttpd12t64`) определяются автоматически.
 
 ## Установка
 
-    sudo apt install ./dist/csv2json_0.3.0_amd64.deb
+    sudo apt install ./dist/csv2json_1.0.0_amd64.deb
     csv2json --version
 
 Удаление с сохранением файла настроек:
@@ -59,8 +59,8 @@
 ## Docker
 
     ./build_deb.sh
-    docker build --build-arg VERSION=$(cat VERSION) -t csv2json:0.3.0 .
-    docker run -d -p 8080:8080 -e APP_API_TOKEN=secret csv2json:0.3.0
+    docker build --build-arg VERSION=$(cat VERSION) -t csv2json:1.0.0 .
+    docker run -d -p 8080:8080 -e APP_API_TOKEN=secret csv2json:1.0.0
 
 Образ собирается из готового .deb на ubuntu:24.04, программа запускается не от root. Размер образа: 127 МБ. Образ в Docker Hub: lemonnid/csv2json.
 
