@@ -5,6 +5,7 @@ metadata:
   namespace: csv2json
 spec:
   replicas: 3
+  minReadySeconds: 10
   selector:
     matchLabels:
       app: csv2json
